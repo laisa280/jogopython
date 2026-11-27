@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detetive: O Mistério do Museu</title>
+    <!-- Ligação com o CSS separado -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🕵️‍♂️ Caso: O Roubo do Diamante Estrela Azul</h1>
+            <p class="descricao">
+                O famoso diamante desapareceu da vitrine trancada do museu ontem à noite. 
+                Você tem apenas <strong>{{ perguntas_restantes }}</strong> perguntas antes de apontar o culpado. 
+                Preste atenção nas contradições!
+            </p>
+        </header>
+
+        {% if resultado %}
+            <div class="resultado {{ resultado }}">
+                {% if resultado == 'vitoria' %}
+                    <h2>🎉 Caso Encerrado! Você acertou!</h2>
+                    <p>O segurança Marcos é o culpado! Ele afirmou que olhou as câmeras a noite toda, mas o sistema estava em manutenção. Ele usou o turno da noite para pegar a chave no escritório e roubar o diamante.</p>
+                {% else %}
+                    <h2>❌ Você acusou a pessoa errada!</h2>
+                    <p>O verdadeiro culpado escapou com o diamante. Tente novamente e analise melhor os álibis!</p>
+                {% endif %}
+                <form method="POST">
+                    <button type="submit" name="acao" value="reiniciar" class="btn-reiniciar">Jogar Novamente</button>
+                </form>
+            </div>
+        {% else %}
+            <div class="painel-acoes">
+                <!-- Formulário de Interrogatório -->
+                <div class="card">
+                    <h2>1. Interrogar Suspeito</h2>
+                    {% if perguntas_restantes > 0 %}
+                        <form method="POST">
+                            <label for="suspeito">Escolha o suspeito:</label>
+                            <select name="suspeito" id="suspeito" required>
+                                {% for id, dados in suspeitos.items() %}
+                                    <option value="{{ id }}">{{ dados.nome }} - {{ dados.cargo }}</option>
+                                {% endfor %}
+                            </select>
+
+                            <label for="topico">Perguntar sobre:</label>
+                            <select name="topico" id="topico" required>
+                                <option value="alibi">Álibi na noite do roubo</option>
+                                <option value="seguranca">Câmeras e segurança</option>
+                                <option value="diamante">Acesso ao diamante</option>
+                            </select>
+
+                            <button type="submit" name="acao" value="interrogar" class="btn-primario">Fazer Pergunta</button>
+                        </form>
+                    {% else %}
+                        <p class="aviso">Suas perguntas acabaram! Hora de fazer sua acusação final.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Formulário de Acusação -->
+                <div class="card">
+                    <h2>2. Apontar o Culpado</h2>
+                    <form method="POST">
+                        <label for="acusado">Quem roubou o diamante?</label>
+                        <select name="acusado" id="acusado" required>
+                            {% for id, dados in suspeitos.items() %}
+                                <option value="{{ id }}">{{ dados.nome }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" name="acao" value="acusar" class="btn-perigo">Acusar Suspeito</button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Bloco de Notas / Histórico -->
+        <section class="caderno">
+            <h2>📒 Caderno de Anotações</h2>
+            {% if historico %}
+                <ul>
+                    {% for item in historico %}
+                        <li>
+                            <strong>{{ item.suspeito }}</strong> (Sobre: {{ item.pergunta }}):<br>
+                            <em>"{{ item.resposta }}"</em>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="vazio">Nenhuma pista coletada ainda. Faça sua primeira pergunta!</p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
